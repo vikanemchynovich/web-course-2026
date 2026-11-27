@@ -5,7 +5,7 @@
    ========================================================= */
 
 const API_URL = 'https://jsonplaceholder.typicode.com/posts';
-const PAGE_SIZE = 10;            // постов в одной порции
+const N_PER_FETCH = 10;          // постов в одной порции (одном запросе)
 const SCROLL_THRESHOLD = 200;    // начинаем грузить, когда до конца списка осталось 200px
 const SEARCH_DELAY = 300;        // дебаунс поиска, мс
 const REQUEST_TIMEOUT = 10000;   // если сервер молчит дольше 10 с — считаем это ошибкой
@@ -83,7 +83,7 @@ async function loadNextPage() {
   const timeoutId = setTimeout(() => controller.abort(), REQUEST_TIMEOUT);
 
   try {
-    const response = await fetch(buildPageUrl(state.posts.length, PAGE_SIZE), { signal: controller.signal });
+    const response = await fetch(buildPageUrl(state.posts.length, N_PER_FETCH), { signal: controller.signal });
 
     if (!response.ok) {
       throw new HttpError(response.status);
@@ -104,7 +104,7 @@ async function loadNextPage() {
     appendPosts(data);
 
     // Данные кончились, если пришло меньше, чем просили, или загружено уже всё, что есть на сервере
-    state.hasMore = data.length === PAGE_SIZE && (state.total === null || state.posts.length < state.total);
+    state.hasMore = data.length === N_PER_FETCH && (state.total === null || state.posts.length < state.total);
   } catch (error) {
     state.error = describeError(error);
     console.error('Ошибка загрузки постов:', error);
@@ -144,14 +144,16 @@ function loadMoreIfSentinelVisible() {
   }
 }
 
-const observer = new IntersectionObserver(
-  (entries) => {
-    if (entries.some((entry) => entry.isIntersecting)) {
-      loadMoreIfSentinelVisible();
-    }
-  },
-  { rootMargin: `0px 0px ${SCROLL_THRESHOLD}px 0px` }
-);
+/** Маячок в конце списка подошёл ближе чем на 200px к низу экрана */
+function handleSentinelIntersection(entries) {
+  if (entries.some((entry) => entry.isIntersecting)) {
+    loadMoreIfSentinelVisible();
+  }
+}
+
+const observer = new IntersectionObserver(handleSentinelIntersection, {
+  rootMargin: `0px 0px ${SCROLL_THRESHOLD}px 0px`,
+});
 
 /* =========================================================
    Поиск по загруженным постам
@@ -343,11 +345,19 @@ function handleScroll() {
   elements.toTop.hidden = window.scrollY < 800;
 }
 
+function handleRetryClick() {
+  loadNextPage();
+}
+
+function handleToTopClick() {
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
 elements.searchInput.addEventListener('input', handleSearchInput);
 elements.searchInput.addEventListener('keydown', handleSearchKeyDown);
 elements.searchClear.addEventListener('click', clearSearch);
-elements.retry.addEventListener('click', loadNextPage);
-elements.toTop.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+elements.retry.addEventListener('click', handleRetryClick);
+elements.toTop.addEventListener('click', handleToTopClick);
 window.addEventListener('scroll', handleScroll, { passive: true });
 
 /* =========================================================

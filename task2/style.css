@@ -1,13 +1,3 @@
-/* =========================================================
-   Студия керамики «Глазурь» — лендинг
-   Mobile First: базовые стили — для телефона (до 767px),
-   затем @media (min-width: 768px) — планшет,
-   и @media (min-width: 1200px) — десктоп.
-   Grid — крупная сетка страницы и секций,
-   Flexbox — раскладка внутри компонентов.
-   ========================================================= */
-
-/* ---------- Шрифты (локальные файлы, без внешних запросов) ---------- */
 @font-face { font-family: "Unbounded"; font-weight: 500; font-display: swap; src: url("fonts/unbounded-cyrillic-500-normal.woff2") format("woff2"); unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
 @font-face { font-family: "Unbounded"; font-weight: 500; font-display: swap; src: url("fonts/unbounded-latin-500-normal.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2212, U+FEFF, U+FFFD; }
 @font-face { font-family: "Unbounded"; font-weight: 500; font-display: swap; src: url("fonts/unbounded-latin-ext-500-normal.woff2") format("woff2"); unicode-range: U+0100-02BA, U+20A0-20AB, U+20AD-20C0; }
@@ -21,21 +11,20 @@
 @font-face { font-family: "Onest"; font-weight: 600; font-display: swap; src: url("fonts/onest-latin-600-normal.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2212, U+FEFF, U+FFFD; }
 @font-face { font-family: "Onest"; font-weight: 600; font-display: swap; src: url("fonts/onest-latin-ext-600-normal.woff2") format("woff2"); unicode-range: U+0100-02BA, U+20A0-20AB, U+20AD-20C0; }
 
-/* ---------- Токены: цвета взяты из керамических глазурей ---------- */
 :root {
-  --porcelain: #F5F6F2;     /* фон страницы — фарфор */
+  --porcelain: #F5F6F2;     
   --surface: #FFFFFF;
-  --ink: #17201C;           /* основной текст */
-  --ink-soft: #4A5550;      /* второстепенный текст */
+  --ink: #17201C;           
+  --ink-soft: #4A5550;     
   --line: #D6DCD5;
-  --cobalt: #233D8F;        /* глазурь «кобальт» — главный акцент */
+  --cobalt: #233D8F;        
   --cobalt-dark: #182C6B;
   --cobalt-tint: #DCE5F2;
-  --celadon: #7FA58C;       /* глазурь «селадон» */
+  --celadon: #7FA58C;       
   --celadon-light: #E4ECE5;
-  --ash: #D9B44A;           /* зольная глазурь */
-  --tenmoku: #3B2620;       /* глазурь «тэммоку» */
-  --bisque: #C99C7A;        /* обожжённая глина без глазури */
+  --ash: #D9B44A;           
+  --tenmoku: #3B2620;      
+  --bisque: #C99C7A;        
 
   --font-display: "Unbounded", "Arial Black", sans-serif;
   --font-body: "Onest", "Segoe UI", Roboto, Arial, sans-serif;
@@ -48,7 +37,6 @@
   --header-h: 64px;
 }
 
-/* ---------- Сброс ---------- */
 *,
 *::before,
 *::after {
@@ -102,12 +90,11 @@ input, textarea, button {
   border: 0;
 }
 
-/* ---------- Страница: общая сетка (Grid) ---------- */
 .page {
   margin: 0;
   min-height: 100vh;
   display: grid;
-  grid-template-rows: auto 1fr auto;   /* шапка / контент / подвал */
+  grid-template-rows: auto 1fr auto;   
   font-family: var(--font-body);
   font-size: 16px;
   line-height: 1.6;
@@ -127,7 +114,6 @@ input, textarea, button {
   padding-inline: var(--gutter);
 }
 
-/* ---------- Кнопки ---------- */
 .button {
   display: inline-flex;
   justify-content: center;
@@ -175,7 +161,6 @@ input, textarea, button {
   font-size: 15px;
 }
 
-/* ---------- Шапка ---------- */
 .header {
   position: sticky;
   top: 0;
@@ -184,7 +169,6 @@ input, textarea, button {
   border-bottom: 1px solid var(--line);
 }
 
-/* Сетка шапки на телефоне: логотип | гамбургер, меню — отдельной строкой под ними */
 .header__inner {
   display: grid;
   grid-template-columns: 1fr auto;
@@ -214,7 +198,6 @@ input, textarea, button {
   color: var(--cobalt);
 }
 
-/* Чекбокс спрятан визуально, но остаётся доступным с клавиатуры */
 .nav-toggle {
   position: absolute;
   width: 1px;
@@ -222,7 +205,6 @@ input, textarea, button {
   opacity: 0;
 }
 
-/* Иконка-гамбургер: одна полоска + две псевдоэлементами */
 .burger {
   display: flex;
   justify-content: center;
@@ -273,7 +255,6 @@ input, textarea, button {
   transform: translateY(7px);
 }
 
-/* Открытое состояние: полоски складываются в крестик */
 .nav-toggle:checked + .burger .burger__line {
   background-color: transparent;
 }
@@ -286,7 +267,6 @@ input, textarea, button {
   transform: rotate(-45deg);
 }
 
-/* Меню на телефоне скрыто и раскрывается под шапкой на всю ширину */
 .nav {
   display: none;
   grid-column: 1 / -1;
@@ -321,7 +301,6 @@ input, textarea, button {
   display: none;
 }
 
-/* ---------- Герой ---------- */
 .hero {
   padding: 32px 0 56px;
 }
@@ -388,7 +367,6 @@ input, textarea, button {
   color: var(--ink);
 }
 
-/* ---------- Общие стили секций ---------- */
 .section {
   padding: 56px 0;
 }
@@ -413,7 +391,6 @@ input, textarea, button {
   color: var(--ink-soft);
 }
 
-/* ---------- Курсы ---------- */
 .courses__grid {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -443,7 +420,6 @@ input, textarea, button {
 .course--ash     { --glaze: var(--ash); }
 .course--tenmoku { --glaze: var(--tenmoku); }
 
-/* Тестовая плитка: так гончары проверяют, как ляжет глазурь */
 .tile {
   width: 34px;
   height: 42px;
@@ -495,7 +471,6 @@ input, textarea, button {
   white-space: nowrap;
 }
 
-/* ---------- Как проходит курс ---------- */
 .process {
   background-color: var(--celadon-light);
 }
@@ -542,7 +517,6 @@ input, textarea, button {
   background-color: var(--surface);
 }
 
-/* ---------- Работы учеников ---------- */
 .works {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -571,19 +545,16 @@ input, textarea, button {
   color: var(--ink-soft);
 }
 
-/* Фон ячейки совпадает с фоном рисунка, поэтому картинка «впаяна» в плитку любой пропорции */
 .work--vase  .work__img { background-color: #DCE5F2; }
 .work--bowls .work__img { background-color: #EFE6CC; }
 .work--mug   .work__img { background-color: #E4ECE5; }
 .work--jar   .work__img { background-color: #E9DFD6; }
 .work--plate .work__img { background-color: #F3EFE6; }
 
-/* Высокая ваза занимает две строки сетки */
 .work--vase {
   grid-row: span 2;
 }
 
-/* ---------- Запись и контакты ---------- */
 .signup {
   color: #FFFFFF;
   background-color: var(--cobalt);
@@ -640,7 +611,6 @@ input, textarea, button {
   text-decoration-color: var(--ash);
 }
 
-/* ---------- Форма ---------- */
 .form {
   display: flex;
   flex-direction: column;
@@ -679,7 +649,7 @@ input, textarea, button {
   padding: 12px 14px;
   border: 2px solid var(--line);
   border-radius: 10px;
-  font-size: 16px;               /* 16px — чтобы iOS не увеличивал страницу при фокусе */
+  font-size: 16px;               
   background-color: var(--porcelain);
   transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
 }
@@ -721,7 +691,6 @@ input, textarea, button {
   color: var(--ink-soft);
 }
 
-/* ---------- Подвал ---------- */
 .footer {
   padding: 48px 0 32px;
   color: #C5CEC9;
@@ -784,16 +753,12 @@ input, textarea, button {
 }
 
 
-/* =========================================================
-   Планшет: от 768px
-   ========================================================= */
 @media (min-width: 768px) {
   :root {
     --gutter: 32px;
     --header-h: 72px;
   }
 
-  /* Шапка: логотип | меню | кнопка — в одну строку, гамбургер не нужен */
   .header__inner {
     grid-template-columns: auto 1fr auto;
     gap: 16px;
@@ -833,7 +798,6 @@ input, textarea, button {
     display: inline-flex;
   }
 
-  /* Герой: текст и картинка в две колонки, факты — строкой ниже на всю ширину */
   .hero {
     padding: 48px 0 72px;
   }
@@ -885,7 +849,6 @@ input, textarea, button {
     font-size: 15px;
   }
 
-  /* Запись: описание и форма рядом */
   .signup__inner {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     align-items: start;
@@ -908,9 +871,6 @@ input, textarea, button {
 }
 
 
-/* =========================================================
-   Десктоп: от 1200px
-   ========================================================= */
 @media (min-width: 1200px) {
   :root {
     --gutter: 40px;
@@ -929,7 +889,6 @@ input, textarea, button {
     padding: 0 16px;
   }
 
-  /* Герой: явная расстановка по ячейкам сетки */
   .hero {
     padding: 72px 0 104px;
   }
@@ -996,7 +955,6 @@ input, textarea, button {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 
-  /* Галерея: 4 колонки × 2 строки, ваза и банка — во всю высоту, тарелка — на две колонки */
   .works {
     grid-template-columns: repeat(4, minmax(0, 1fr));
     grid-template-rows: 280px 280px;
@@ -1039,7 +997,6 @@ input, textarea, button {
 }
 
 
-/* ---------- Для тех, кто отключил анимации в системе ---------- */
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;

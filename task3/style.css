@@ -1,11 +1,5 @@
-/* =========================================================
-   Список задач — яркая версия
-   Необрутализм: кислотный градиент, точечный растр,
-   толстые обводки, жёсткие смещённые тени, задачи-наклейки.
-   ========================================================= */
-
 :root {
-  --ink: #1A0B2E;            /* обводки и тени — глубокий фиолетово-чёрный */
+  --ink: #1A0B2E;            
   --paper: #FFFFFF;
   --violet: #6A11FF;
   --magenta: #FF2E93;
@@ -29,8 +23,6 @@
   box-sizing: border-box;
 }
 
-/* overflow на html уходит на окно, а body тогда обрезает украшения сам —
-   поэтому вращающиеся фигуры не дают горизонтального скролла */
 html {
   overflow-x: clip;
 }
@@ -65,12 +57,11 @@ button, input {
   border: 0;
 }
 
-/* ===== Фон: переливающийся градиент + точечный растр ===== */
 body {
   position: relative;
   margin: 0;
   min-height: 100vh;
-  overflow-x: clip;          /* вращающиеся украшения не создают горизонтальный скролл */
+  overflow-x: clip;          
   padding: 72px 20px;
   font-family: var(--font-body);
   font-size: 16px;
@@ -90,7 +81,6 @@ body {
   to   { background-position: 0 0, 100% 70%; }
 }
 
-/* Декоративные фигуры на фоне */
 body::before,
 body::after {
   content: "";
@@ -99,7 +89,6 @@ body::after {
   pointer-events: none;
 }
 
-/* Большой бирюзовый круг слева сверху */
 body::before {
   top: -90px;
   left: -90px;
@@ -113,7 +102,6 @@ body::before {
   box-shadow: 8px 8px 0 var(--ink);
 }
 
-/* Лаймовая искра справа снизу */
 body::after {
   right: 4vw;
   bottom: 6vh;
@@ -128,7 +116,6 @@ body::after {
   50%      { transform: rotate(45deg) scale(0.82); }
 }
 
-/* ===== Карточка приложения ===== */
 .app {
   position: relative;
   z-index: 1;
@@ -141,7 +128,6 @@ body::after {
   box-shadow: var(--shadow-l);
 }
 
-/* Вращающийся жёлтый «взрыв» на углу карточки */
 .app::before {
   content: "";
   position: absolute;
@@ -158,7 +144,6 @@ body::after {
   to { transform: rotate(360deg); }
 }
 
-/* Розовая волна под карточкой */
 .app::after {
   content: "";
   position: absolute;
@@ -170,7 +155,6 @@ body::after {
   pointer-events: none;
 }
 
-/* ===== Заголовок: тяжёлый шрифт с многослойной тенью ===== */
 .app__title {
   position: relative;
   display: inline-block;
@@ -190,7 +174,6 @@ body::after {
   transform: rotate(-2deg);
 }
 
-/* ===== Форма добавления ===== */
 .add-form {
   display: flex;
   gap: 12px;
@@ -258,7 +241,6 @@ body::after {
   box-shadow: 1px 1px 0 var(--ink);
 }
 
-/* Предупреждение — розовая наклейка */
 .add-form__error {
   min-height: 12px;
   margin-top: 12px;
@@ -287,7 +269,6 @@ body::after {
   80% { transform: translateX(3px); }
 }
 
-/* ===== Счётчик и фильтры ===== */
 .toolbar {
   display: flex;
   flex-wrap: wrap;
@@ -342,7 +323,6 @@ body::after {
   transform: rotate(-2deg);
 }
 
-/* ===== Список задач: цветные наклейки ===== */
 .task-list {
   display: flex;
   flex-direction: column;
@@ -378,7 +358,6 @@ body::after {
   box-shadow: 7px 7px 0 var(--ink);
 }
 
-/* Новая задача влетает с отскоком */
 .task.is-new {
   animation: pop-in 0.42s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
@@ -401,7 +380,6 @@ body::after {
   cursor: pointer;
 }
 
-/* Чекбокс: круглая кнопка, при отметке — тёмная с жёлтой галочкой */
 .task__checkbox {
   appearance: none;
   flex-shrink: 0;
@@ -447,7 +425,6 @@ body::after {
   overflow-wrap: anywhere;
 }
 
-/* Выполненная задача: наклейка «выцветает» в полоску, текст зачёркнут розовым маркером */
 .task.completed {
   background-color: var(--paper);
   background-image: repeating-linear-gradient(-45deg, transparent 0 9px, rgba(26, 11, 46, 0.07) 9px 12px);
@@ -480,7 +457,6 @@ body::after {
   transform: rotate(-6deg) scale(1.06);
 }
 
-/* ===== Пустой список ===== */
 .empty {
   display: flex;
   flex-direction: column;
@@ -504,14 +480,12 @@ body::after {
   animation: twinkle 3.2s ease-in-out infinite;
 }
 
-/* ===== Средние экраны: «взрыв» не выходит за край окна ===== */
 @media (max-width: 760px) {
   .app::before {
     right: -10px;
   }
 }
 
-/* ===== Узкие экраны ===== */
 @media (max-width: 520px) {
   body {
     padding: 48px 14px 56px;
@@ -546,7 +520,6 @@ body::after {
     font-size: 34px;
   }
 
-  /* Поле — на всю ширину, кнопка — под ним */
   .add-form {
     flex-wrap: wrap;
   }
@@ -589,7 +562,6 @@ body::after {
   }
 }
 
-/* ===== Для тех, кто отключил анимации ===== */
 @media (prefers-reduced-motion: reduce) {
   body,
   body::after,
