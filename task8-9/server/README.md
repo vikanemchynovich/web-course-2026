@@ -46,7 +46,7 @@ npm run check      # прогнать все роуты через curl (сер�
 | `check-api.sh` | Проверка всех роутов через `curl` |
 | `api-check-log.txt` | Полный лог этой проверки |
 
-Самый длинный файл — `validation.js`, около 125 строк.
+Самый длинный файл — `validation.js`, около 140 строк.
 
 ## База данных
 
@@ -136,6 +136,32 @@ WHERE c.type = 'expense' AND t.date >= '2026-12-01' AND t.date <= '2026-12-31' O
 **Фильтры:** `category_id` — целое число, `type` — `income`/`expense`, `from` и `to` — даты `YYYY-MM-DD`, `from` не позже `to`.
 
 **Тело запроса:** без `Content-Type: application/json`, массив вместо объекта или битый JSON → 400.
+
+**Кодировка:** если `name` или `comment` пришли не в UTF-8 (вместо букв символы «�»), ответ 400, и мусор в базу не попадает. Подробнее — в разделе ниже.
+
+## Кириллица в curl на Windows
+
+Если на Windows отправить русский текст обычной командой `curl … -d '{"name":"Кафе"}'`, в базе вместо букв окажутся знаки «�». Это касается и запуска из Git Bash. Причина: `curl.exe` перекодирует текст из командной строки в Windows-1251, а сервер ждёт UTF-8. Сейчас сервер такой запрос отклонит с ошибкой 400 и подсказкой.
+
+Как отправлять кириллицу правильно:
+
+- **Thunder Client или Postman:** отправляют UTF-8 сами, ничего настраивать не нужно.
+- **Git Bash:** тело через стандартный ввод. Так работает и `check-api.sh`:
+  ```bash
+  printf '%s' '{"name":"Кафе","type":"expense"}' | curl -s -X POST http://localhost:3001/categories -H 'Content-Type: application/json' --data-binary @-
+  ```
+- **cmd или любой терминал:** сохраните тело в файл в кодировке UTF-8 (VS Code сохраняет так по умолчанию) и отправьте файл:
+  ```
+  curl -X POST http://localhost:3001/categories -H "Content-Type: application/json" --data-binary @body.json
+  ```
+- **PowerShell:**
+  ```powershell
+  $body = '{"name":"Кафе","type":"expense"}'
+  Invoke-RestMethod -Method Post -Uri http://localhost:3001/categories -ContentType 'application/json; charset=utf-8' -Body ([Text.Encoding]::UTF8.GetBytes($body))
+  ```
+- **Где угодно:** буквы можно записать кодами JSON, они состоят только из латиницы: `{"name":"Кафе","type":"expense"}` — это «Кафе».
+
+Если «�» уже попали в базу, проще всего начать заново: остановите сервер, удалите `zen-money.db` и запустите сервер снова.
 
 ### Ошибки сервера (500)
 

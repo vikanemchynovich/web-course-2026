@@ -1,0 +1,26 @@
+{
+  "name": "bulls-and-cows",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Лабораторная №4 «Быки и коровы» + юнит-тесты логики на Jest (лабораторная №14)",
+  "type": "module",
+  "scripts": {
+    "test": "node --experimental-vm-modules --disable-warning=ExperimentalWarning node_modules/jest/bin/jest.js",
+    "coverage": "node --experimental-vm-modules --disable-warning=ExperimentalWarning node_modules/jest/bin/jest.js --coverage"
+  },
+  "jest": {
+    "testEnvironment": "node",
+    "verbose": true,
+    "collectCoverageFrom": [
+      "js/**/*.js",
+      "!js/**/*.test.js"
+    ],
+    "coverageReporters": [
+      "text",
+      "html"
+    ]
+  },
+  "devDependencies": {
+    "jest": "^30.5.2"
+  }
+}

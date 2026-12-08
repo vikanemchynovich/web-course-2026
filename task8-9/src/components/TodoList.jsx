@@ -1,3 +1,4 @@
+import { memo } from 'react'
 import TodoItem from './TodoItem.jsx'
 
 /**
@@ -28,4 +29,4 @@ function TodoList({ tasks, emptyText, onToggle, onDelete, onEdit }) {
   )
 }
 
-export default TodoList
+export default memo(TodoList)

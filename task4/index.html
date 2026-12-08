@@ -6,6 +6,8 @@
   <title>Быки и коровы</title>
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="style.css">
+  <!-- Точка входа — js/main.js. type="module" нужен, потому что файлы в js/ связаны через import/export.
+       Модули загружаются отложенно (как defer), поэтому DOM к запуску уже готов. -->
   <script type="module" src="js/main.js"></script>
 </head>
 <body>
@@ -39,7 +41,7 @@
     </form>
     <p class="message" id="message" aria-live="assertive"></p>
 
-    <!-- История попыток: строки создаёт script.js из массива state.attempts -->
+    <!-- История попыток: строки создаёт js/view.js из массива attempts модели -->
     <section class="history" aria-labelledby="history-title">
       <h2 class="history__title" id="history-title">История</h2>
       <ol class="history__list" id="history"></ol>

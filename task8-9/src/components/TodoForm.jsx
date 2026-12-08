@@ -1,9 +1,11 @@
-import { useId, useState } from 'react'
+import { memo, useId, useState } from 'react'
 import { MAX_TASK_LENGTH, validateTaskText } from '../utils/tasks.js'
 
 /**
  * @typedef {Object} TodoFormProps
- * @property {(text: string, completed: boolean) => void} onAdd  Добавить задачу (функция из App)
+ * @property {(text: string, completed: boolean) => boolean | Promise<boolean>} onAdd
+ *   Добавить задачу (функция из App). Возвращает true, если задача сохранилась
+ *   (в режиме «На сервере» — промис, который выполнится после ответа сервера).
  */
 
 /**
@@ -16,19 +18,26 @@ function TodoForm({ onAdd }) {
   const [isCompleted, setIsCompleted] = useState(false)
   const [error, setError] = useState('')
   const [shakeCount, setShakeCount] = useState(0)
+  const [isSaving, setIsSaving] = useState(false)
   const id = useId()
 
-  function handleSubmit(event) {
+  async function handleSubmit(event) {
     event.preventDefault() // и клик по кнопке, и Enter в поле приходят сюда
+    if (isSaving) return
     const message = validateTaskText(text)
     if (message) {
       setError(message)
       setShakeCount((count) => count + 1)
       return
     }
-    onAdd(text, isCompleted)
-    setText('')
-    setError('')
+    setIsSaving(true)
+    const saved = await onAdd(text, isCompleted)
+    setIsSaving(false)
+    // Поле очищаем, только если задача действительно сохранилась — иначе текст не потеряется
+    if (saved !== false) {
+      setText('')
+      setError('')
+    }
   }
 
   function handleTextChange(event) {
@@ -58,8 +67,8 @@ function TodoForm({ onAdd }) {
           aria-invalid={error ? 'true' : undefined}
           aria-describedby={`${id}-error`}
         />
-        <button className="add-form__button" type="submit">
-          Добавить
+        <button className="add-form__button" type="submit" disabled={isSaving}>
+          {isSaving ? 'Сохраняю…' : 'Добавить'}
         </button>
       </div>
 
@@ -94,4 +103,4 @@ function TodoForm({ onAdd }) {
   )
 }
 
-export default TodoForm
+export default memo(TodoForm)

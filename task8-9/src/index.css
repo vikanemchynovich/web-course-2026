@@ -711,6 +711,100 @@ body::after {
   background-color: var(--pink);
 }
 
+/* ===== StorageSwitch ===== */
+.storage {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.storage__label {
+  margin-right: 4px;
+  font-size: 15px;
+  font-weight: 800;
+}
+
+.storage__button {
+  min-height: 40px;
+  padding: 0 14px;
+  border: 3px dashed var(--ink);
+  border-radius: 999px;
+  font-size: 15px;
+  font-weight: 800;
+  background-color: var(--paper);
+  cursor: pointer;
+  transition: background-color 0.15s ease, transform 0.15s ease;
+}
+
+.storage__button:hover {
+  background-color: var(--lilac);
+}
+
+.storage__button.is-active {
+  border-style: solid;
+  color: var(--yellow);
+  background-color: var(--ink);
+  box-shadow: 3px 3px 0 var(--magenta);
+  transform: rotate(-1.5deg);
+}
+
+/* ===== ServerStatus ===== */
+.server-status {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 14px;
+  border: 3px dashed var(--ink);
+  border-radius: 14px;
+  font-size: 14px;
+  font-weight: 700;
+  background-color: var(--lilac);
+}
+
+/* Ошибка «прилипает» к верху экрана — её видно, даже если список пролистан вниз */
+.server-status--error {
+  position: sticky;
+  top: 12px;
+  z-index: 5;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  border-style: solid;
+  background-color: #FF7A6B;
+  box-shadow: var(--shadow-s);
+}
+
+.server-status__retry {
+  min-height: 40px;
+  padding: 0 14px;
+  border: var(--border);
+  border-radius: 12px;
+  font-weight: 800;
+  background-color: var(--paper);
+  cursor: pointer;
+}
+
+.server-status__retry:hover {
+  background-color: var(--yellow);
+}
+
+.spinner {
+  flex-shrink: 0;
+  width: 18px;
+  height: 18px;
+  border: 3px solid var(--ink);
+  border-right-color: var(--magenta);
+  border-bottom-color: var(--cyan);
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+}
+
+.add-form__button:disabled {
+  cursor: progress;
+  opacity: 0.75;
+  transform: none;
+}
+
 /* ===== Средние экраны ===== */
 @media (max-width: 800px) {
   .app::before {

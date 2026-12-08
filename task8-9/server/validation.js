@@ -31,6 +31,18 @@ function isPlainObject(value) {
   return value !== null && typeof value === 'object' && !Array.isArray(value)
 }
 
+/**
+ * Символ «�» (U+FFFD) появляется, когда тело пришло не в UTF-8 (например, curl.exe на Windows
+ * отправил кириллицу в кодировке Windows-1251) и express.json() не смог прочитать буквы.
+ * Такой текст не сохраняем: в базе остались бы знаки вопроса вместо названия.
+ */
+function hasBrokenEncoding(text) {
+  return text.includes('�')
+}
+
+const ENCODING_ERROR = (field) =>
+  `Поле ${field} пришло в неверной кодировке: вместо букв символы «�». Отправляйте тело запроса в UTF-8.`
+
 const BODY_ERROR = 'Ожидается JSON-объект в теле запроса (заголовок Content-Type: application/json).'
 
 /**
@@ -62,6 +74,7 @@ export function validateTransaction(body) {
     return { error: 'Поле comment должно быть строкой.' }
   }
   const cleanComment = typeof comment === 'string' ? comment.trim() : ''
+  if (hasBrokenEncoding(cleanComment)) return { error: ENCODING_ERROR('comment') }
   if (cleanComment.length > MAX_COMMENT_LENGTH) {
     return { error: `Поле comment не длиннее ${MAX_COMMENT_LENGTH} символов.` }
   }
@@ -84,6 +97,7 @@ export function validateCategory(body) {
   if (typeof name !== 'string' || name.trim() === '') {
     return { error: 'Поле name обязательно и должно быть непустой строкой.' }
   }
+  if (hasBrokenEncoding(name)) return { error: ENCODING_ERROR('name') }
   if (name.trim().length > MAX_NAME_LENGTH) {
     return { error: `Поле name не длиннее ${MAX_NAME_LENGTH} символов.` }
   }

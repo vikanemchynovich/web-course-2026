@@ -16,7 +16,10 @@ request() {
   echo
   if [ -n "$body" ]; then
     echo "\$ curl -s -X $method '$BASE$path' -H 'Content-Type: application/json' -d '$body'"
-    LAST=$(curl -s -w '\n%{http_code}' -X "$method" "$BASE$path" -H 'Content-Type: application/json' -d "$body")
+    # Тело передаём через стандартный ввод (@-), а не аргументом: curl.exe на Windows
+    # перекодирует аргументы в Windows-1251, и кириллица дошла бы до сервера знаками «�»
+    LAST=$(printf '%s' "$body" | curl -s -w '\n%{http_code}' -X "$method" "$BASE$path" \
+      -H 'Content-Type: application/json; charset=utf-8' --data-binary @-)
   else
     echo "\$ curl -s -X $method '$BASE$path'"
     LAST=$(curl -s -w '\n%{http_code}' -X "$method" "$BASE$path")

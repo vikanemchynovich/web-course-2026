@@ -1,3 +1,5 @@
+import { memo } from 'react'
+
 /**
  * @typedef {Object} StatsProps
  * @property {number} total      Всего задач
@@ -7,6 +9,7 @@
 
 /**
  * Счётчики «Осталось / Выполнено» и полоса прогресса.
+ * Получает только числа, поэтому при правке текста задачи не перерисовывается.
  * @param {StatsProps} props
  */
 function Stats({ total, active, completed }) {
@@ -32,4 +35,4 @@ function Stats({ total, active, completed }) {
   )
 }
 
-export default Stats
+export default memo(Stats)

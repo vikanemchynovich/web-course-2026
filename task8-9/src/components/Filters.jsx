@@ -1,3 +1,5 @@
+import { memo } from 'react'
+
 /**
  * @typedef {Object} FiltersProps
  * @property {import('../config/filters.js').FilterOption[]} filters  Список фильтров из config/filters.js
@@ -31,4 +33,4 @@ function Filters({ filters, activeId, onChange }) {
   )
 }
 
-export default Filters
+export default memo(Filters)

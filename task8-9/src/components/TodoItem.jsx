@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { memo, useRef, useState } from 'react'
 import { MAX_TASK_LENGTH } from '../utils/tasks.js'
 
 /**
@@ -124,4 +124,4 @@ function TodoItem({ task, onToggle, onDelete, onEdit }) {
   )
 }
 
-export default TodoItem
+export default memo(TodoItem)
