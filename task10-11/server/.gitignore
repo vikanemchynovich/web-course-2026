@@ -1,0 +1,6 @@
+node_modules/
+# База создаётся автоматически при первом запуске сервера (см. db.js)
+database.sqlite
+database.sqlite-journal
+database.sqlite-wal
+database.sqlite-shm

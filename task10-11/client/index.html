@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Zen-Money — учёт доходов и расходов</title>
+  <meta name="description" content="Учёт доходов и расходов: фронтенд к собственному серверу на Express и SQLite">
+  <!-- Иконка встроена прямо в страницу: браузер не запрашивает /favicon.ico и не пишет 404 в консоль -->
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='44' fill='%23FFE600' stroke='%231A0B2E' stroke-width='8'/%3E%3Ctext x='50' y='68' font-size='52' font-family='Arial Black,Arial' font-weight='900' text-anchor='middle' fill='%231A0B2E'%3E%E2%82%BD%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="styles.css">
+  <!-- Тема применяется до отрисовки, чтобы страница не мигала светлой темой -->
+  <script>
+    try {
+      const saved = JSON.parse(localStorage.getItem('zen-money:settings') || '{}').theme
+      const theme = saved === 'dark' || saved === 'light'
+        ? saved
+        : (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')
+      document.documentElement.dataset.theme = theme
+    } catch {
+      // localStorage недоступен — остаётся светлая тема
+    }
+  </script>
+  <script type="module" src="js/main.js"></script>
+</head>
+<body>
+  <div class="page">
+    <header class="header">
+      <h1 class="logo">Zen<span class="logo__dash">-</span>Money</h1>
+      <p class="header__tagline">Доходы, расходы и баланс. Данные хранятся на&nbsp;сервере в&nbsp;SQLite</p>
+      <div class="header__tools">
+        <p class="server-status" id="server-status" data-state="loading" role="status">
+          <span class="server-status__dot" aria-hidden="true"></span>
+          <span class="server-status__text">Подключаемся к серверу…</span>
+        </p>
+        <button class="theme-toggle" id="theme-toggle" type="button" aria-pressed="false">
+          <span class="theme-toggle__icon" aria-hidden="true">☾</span>
+          <span class="theme-toggle__text">Тёмная тема</span>
+        </button>
+      </div>
+    </header>
+
+    <main class="layout">
+      <!-- ===== Левая колонка: формы ===== -->
+      <div class="layout__side">
+        <section class="panel panel--form" id="transaction-panel" aria-labelledby="transaction-form-title">
+          <h2 class="panel__title" id="transaction-form-title">Новая операция</h2>
+
+          <form class="form" id="transaction-form" novalidate>
+            <fieldset class="field">
+              <legend class="field__label">Тип</legend>
+              <div class="segmented">
+                <label class="segmented__option segmented__option--expense">
+                  <input type="radio" name="type" value="expense" checked>
+                  <span>Расход</span>
+                </label>
+                <label class="segmented__option segmented__option--income">
+                  <input type="radio" name="type" value="income">
+                  <span>Доход</span>
+                </label>
+              </div>
+            </fieldset>
+
+            <div class="field">
+              <label class="field__label" for="tx-amount">Сумма, ₽</label>
+              <input class="input input--amount" id="tx-amount" name="amount" type="text" inputmode="decimal"
+                     autocomplete="off" placeholder="1500,50" aria-describedby="tx-amount-error">
+              <p class="field__error" id="tx-amount-error"></p>
+            </div>
+
+            <div class="field">
+              <div class="field__head">
+                <label class="field__label" for="tx-category">Категория</label>
+                <button class="link-button" id="new-category-link" type="button">+ своя категория</button>
+              </div>
+              <select class="input select" id="tx-category" name="category_id" aria-describedby="tx-category-error">
+                <option value="">Загружаем категории…</option>
+              </select>
+              <p class="field__error" id="tx-category-error"></p>
+            </div>
+
+            <div class="field">
+              <label class="field__label" for="tx-date">Дата</label>
+              <input class="input" id="tx-date" name="date" type="date" aria-describedby="tx-date-error">
+              <p class="field__error" id="tx-date-error"></p>
+            </div>
+
+            <div class="field">
+              <label class="field__label" for="tx-comment">Комментарий <span class="field__hint">— необязательно</span></label>
+              <input class="input" id="tx-comment" name="comment" type="text" maxlength="500"
+                     autocomplete="off" placeholder="Продукты на неделю" aria-describedby="tx-comment-error">
+              <p class="field__error" id="tx-comment-error"></p>
+            </div>
+
+            <p class="form__error" id="transaction-form-error" role="alert"></p>
+
+            <div class="form__actions">
+              <button class="button button--primary" id="transaction-submit" type="submit">Добавить операцию</button>
+              <button class="button button--ghost" id="transaction-cancel" type="button" hidden>Отмена</button>
+            </div>
+          </form>
+        </section>
+
+        <section class="panel panel--category" id="category-panel" aria-labelledby="category-form-title">
+          <h2 class="panel__title panel__title--small" id="category-form-title">Своя категория</h2>
+
+          <form class="form" id="category-form" novalidate>
+            <div class="field">
+              <label class="field__label" for="cat-name">Название</label>
+              <input class="input" id="cat-name" name="name" type="text" maxlength="50" autocomplete="off"
+                     placeholder="Кафе" aria-describedby="cat-name-error">
+              <p class="field__error" id="cat-name-error"></p>
+            </div>
+
+            <fieldset class="field">
+              <legend class="field__label">Тип</legend>
+              <div class="segmented">
+                <label class="segmented__option segmented__option--expense">
+                  <input type="radio" name="type" value="expense" checked>
+                  <span>Расход</span>
+                </label>
+                <label class="segmented__option segmented__option--income">
+                  <input type="radio" name="type" value="income">
+                  <span>Доход</span>
+                </label>
+              </div>
+            </fieldset>
+
+            <p class="form__error" id="category-form-error" role="alert"></p>
+
+            <button class="button button--secondary" id="category-submit" type="submit">Создать категорию</button>
+          </form>
+        </section>
+      </div>
+
+      <!-- ===== Правая колонка: сводка, фильтры, список ===== -->
+      <div class="layout__main">
+        <section class="summary" aria-labelledby="summary-title">
+          <h2 class="visually-hidden" id="summary-title">Итоги</h2>
+          <div class="summary__tile summary__tile--income">
+            <span class="summary__label">Доходы</span>
+            <strong class="summary__value" id="summary-income">0,00 ₽</strong>
+          </div>
+          <div class="summary__tile summary__tile--expense">
+            <span class="summary__label">Расходы</span>
+            <strong class="summary__value" id="summary-expense">0,00 ₽</strong>
+          </div>
+          <div class="summary__tile summary__tile--balance" id="summary-balance-tile">
+            <span class="summary__label">Баланс</span>
+            <strong class="summary__value" id="summary-balance">0,00 ₽</strong>
+          </div>
+          <p class="summary__note" id="summary-note">По операциям в списке ниже</p>
+        </section>
+
+        <section class="panel panel--filters" aria-labelledby="filters-title">
+          <div class="panel__head">
+            <h2 class="panel__title panel__title--small" id="filters-title">Фильтры</h2>
+            <div class="quick-ranges">
+              <button class="chip" type="button" data-range="month">Этот месяц</button>
+              <button class="chip" type="button" data-range="prev-month">Прошлый месяц</button>
+            </div>
+          </div>
+
+          <form class="filters" id="filters-form" novalidate>
+            <div class="field">
+              <label class="field__label" for="filter-type">Тип</label>
+              <select class="input select" id="filter-type" name="type">
+                <option value="">Все типы</option>
+                <option value="income">Доходы</option>
+                <option value="expense">Расходы</option>
+              </select>
+            </div>
+            <div class="field">
+              <label class="field__label" for="filter-category">Категория</label>
+              <select class="input select" id="filter-category" name="category_id">
+                <option value="">Все категории</option>
+              </select>
+            </div>
+            <div class="field">
+              <label class="field__label" for="filter-from">С даты</label>
+              <input class="input" id="filter-from" name="from" type="date">
+            </div>
+            <div class="field">
+              <label class="field__label" for="filter-to">По дату</label>
+              <input class="input" id="filter-to" name="to" type="date">
+            </div>
+            <p class="form__error filters__error" id="filters-error" role="alert"></p>
+            <div class="filters__footer">
+              <p class="request-line" title="Фильтрует сервер: эти параметры попадают в WHERE SQL-запроса">
+                <span class="request-line__method">GET</span>
+                <code class="request-line__url" id="request-url">/transactions</code>
+              </p>
+              <button class="button button--small button--ghost" id="filters-reset" type="reset">Сбросить</button>
+            </div>
+          </form>
+        </section>
+
+        <section class="panel panel--list" aria-labelledby="list-title">
+          <div class="panel__head">
+            <h2 class="panel__title panel__title--small" id="list-title">Операции</h2>
+            <span class="counter" id="list-counter">0</span>
+          </div>
+          <div class="list-state" id="list-state" role="status"></div>
+          <ul class="tx-list" id="transaction-list" aria-busy="false"></ul>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <div class="toasts" id="toasts" aria-live="polite"></div>
+</body>
+</html>

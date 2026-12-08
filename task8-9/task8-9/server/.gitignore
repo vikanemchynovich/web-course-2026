@@ -1,0 +1,4 @@
+node_modules/
+# База создаётся автоматически при первом запуске сервера
+zen-money.db
+zen-money.db-journal

@@ -6,7 +6,7 @@
 
 ```bash
 cd task8-9
-npm install
+# npm install
 npm run dev     # http://localhost:5173
 npm run lint
 ```
