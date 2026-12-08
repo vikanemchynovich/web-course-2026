@@ -1,0 +1,285 @@
+=================== УСПЕШНЫЕ ЗАПРОСЫ ===================
+
+--- GET /api/categories — все категории
+
+$ curl -s -X GET 'http://localhost:3000/api/categories'
+HTTP 200
+[
+  {
+    "id": 1,
+    "name": "Еда",
+    "type": "expense"
+  },
+  {
+    "id": 2,
+    "name": "Транспорт",
+    "type": "expense"
+  },
+  {
+    "id": 3,
+    "name": "Зарплата",
+    "type": "income"
+  }
+]
+
+--- POST /api/categories — новая категория
+
+$ curl -s -X POST 'http://localhost:3000/api/categories' -H 'Content-Type: application/json' -d '{"name":"Кафе","type":"expense"}'
+HTTP 201
+{
+  "id": 4,
+  "name": "Кафе",
+  "type": "expense"
+}
+
+--- POST /api/transactions — три операции
+
+$ curl -s -X POST 'http://localhost:3000/api/transactions' -H 'Content-Type: application/json' -d '{"amount":85000,"category_id":3,"date":"2026-12-01","comment":"Зарплата за ноябрь"}'
+HTTP 201
+{
+  "id": 1,
+  "amount": 85000,
+  "category_id": 3,
+  "date": "2026-12-01",
+  "comment": "Зарплата за ноябрь",
+  "category_name": "Зарплата",
+  "type": "income"
+}
+
+$ curl -s -X POST 'http://localhost:3000/api/transactions' -H 'Content-Type: application/json' -d '{"amount":1500.5,"category_id":1,"date":"2026-12-05","comment":"Продукты на неделю"}'
+HTTP 201
+{
+  "id": 2,
+  "amount": 1500.5,
+  "category_id": 1,
+  "date": "2026-12-05",
+  "comment": "Продукты на неделю",
+  "category_name": "Еда",
+  "type": "expense"
+}
+
+$ curl -s -X POST 'http://localhost:3000/api/transactions' -H 'Content-Type: application/json' -d '{"amount":250,"category_id":2,"date":"2026-12-07"}'
+HTTP 201
+{
+  "id": 3,
+  "amount": 250,
+  "category_id": 2,
+  "date": "2026-12-07",
+  "comment": null,
+  "category_name": "Транспорт",
+  "type": "expense"
+}
+
+--- GET /api/transactions — все операции (новые сверху)
+
+$ curl -s -X GET 'http://localhost:3000/api/transactions'
+HTTP 200
+[
+  {
+    "id": 3,
+    "amount": 250,
+    "category_id": 2,
+    "date": "2026-12-07",
+    "comment": null,
+    "category_name": "Транспорт",
+    "type": "expense"
+  },
+  {
+    "id": 2,
+    "amount": 1500.5,
+    "category_id": 1,
+    "date": "2026-12-05",
+    "comment": "Продукты на неделю",
+    "category_name": "Еда",
+    "type": "expense"
+  },
+  {
+    "id": 1,
+    "amount": 85000,
+    "category_id": 3,
+    "date": "2026-12-01",
+    "comment": "Зарплата за ноябрь",
+    "category_name": "Зарплата",
+    "type": "income"
+  }
+]
+
+--- GET /api/transactions с фильтрами (WHERE в SQL)
+
+$ curl -s -X GET 'http://localhost:3000/api/transactions?type=expense'
+HTTP 200
+[
+  {
+    "id": 3,
+    "amount": 250,
+    "category_id": 2,
+    "date": "2026-12-07",
+    "comment": null,
+    "category_name": "Транспорт",
+    "type": "expense"
+  },
+  {
+    "id": 2,
+    "amount": 1500.5,
+    "category_id": 1,
+    "date": "2026-12-05",
+    "comment": "Продукты на неделю",
+    "category_name": "Еда",
+    "type": "expense"
+  }
+]
+
+$ curl -s -X GET 'http://localhost:3000/api/transactions?category_id=1'
+HTTP 200
+[
+  {
+    "id": 2,
+    "amount": 1500.5,
+    "category_id": 1,
+    "date": "2026-12-05",
+    "comment": "Продукты на неделю",
+    "category_name": "Еда",
+    "type": "expense"
+  }
+]
+
+$ curl -s -X GET 'http://localhost:3000/api/transactions?from=2026-12-02&to=2026-12-06'
+HTTP 200
+[
+  {
+    "id": 2,
+    "amount": 1500.5,
+    "category_id": 1,
+    "date": "2026-12-05",
+    "comment": "Продукты на неделю",
+    "category_name": "Еда",
+    "type": "expense"
+  }
+]
+
+--- PUT /api/transactions/2 — изменить операцию
+
+$ curl -s -X PUT 'http://localhost:3000/api/transactions/2' -H 'Content-Type: application/json' -d '{"amount":1720,"category_id":1,"date":"2026-12-05","comment":"Продукты + фрукты"}'
+HTTP 200
+{
+  "id": 2,
+  "amount": 1720,
+  "category_id": 1,
+  "date": "2026-12-05",
+  "comment": "Продукты + фрукты",
+  "category_name": "Еда",
+  "type": "expense"
+}
+
+--- DELETE /api/transactions/3 — удалить операцию
+
+$ curl -s -X DELETE 'http://localhost:3000/api/transactions/3'
+HTTP 200
+{
+  "message": "Операция с id 3 удалена.",
+  "deleted": {
+    "id": 3,
+    "amount": 250,
+    "category_id": 2,
+    "date": "2026-12-07",
+    "comment": null,
+    "category_name": "Транспорт",
+    "type": "expense"
+  }
+}
+
+=================== ОШИБКИ: сервер не доверяет клиенту ===================
+
+--- 400: неверные данные операции
+
+$ curl -s -X POST 'http://localhost:3000/api/transactions' -H 'Content-Type: application/json' -d '{"amount":-5,"category_id":1,"date":"2026-12-08"}'
+HTTP 400
+{
+  "error": "Поле amount должно быть больше 0."
+}
+
+$ curl -s -X POST 'http://localhost:3000/api/transactions' -H 'Content-Type: application/json' -d '{"amount":"100","category_id":1,"date":"2026-12-08"}'
+HTTP 400
+{
+  "error": "Поле amount обязательно и должно быть числом."
+}
+
+$ curl -s -X POST 'http://localhost:3000/api/transactions' -H 'Content-Type: application/json' -d '{"amount":100,"category_id":999,"date":"2026-12-08"}'
+HTTP 400
+{
+  "error": "Категория с id 999 не существует."
+}
+
+$ curl -s -X POST 'http://localhost:3000/api/transactions' -H 'Content-Type: application/json' -d '{"amount":100,"category_id":1,"date":"08.12.2026"}'
+HTTP 400
+{
+  "error": "Поле date обязательно, формат YYYY-MM-DD (например, 2026-12-08)."
+}
+
+$ curl -s -X POST 'http://localhost:3000/api/transactions' -H 'Content-Type: application/json' -d '{"amount":100,"category_id":1,"date":"2026-12-08'
+HTTP 400
+{
+  "error": "Тело запроса — некорректный JSON."
+}
+
+--- 400: неверные фильтры
+
+$ curl -s -X GET 'http://localhost:3000/api/transactions?type=salary'
+HTTP 400
+{
+  "error": "Параметр type: \"income\" или \"expense\"."
+}
+
+$ curl -s -X GET 'http://localhost:3000/api/transactions?from=2026-12-10&to=2026-12-01'
+HTTP 400
+{
+  "error": "Параметр from не может быть позже to."
+}
+
+$ curl -s -X GET 'http://localhost:3000/api/transactions?category_id=1%20OR%201=1'
+HTTP 400
+{
+  "error": "Параметр category_id должен быть целым положительным числом."
+}
+
+--- 404: несуществующий id
+
+$ curl -s -X PUT 'http://localhost:3000/api/transactions/999' -H 'Content-Type: application/json' -d '{"amount":100,"category_id":1,"date":"2026-12-08"}'
+HTTP 404
+{
+  "error": "Операция с id 999 не найдена."
+}
+
+$ curl -s -X DELETE 'http://localhost:3000/api/transactions/999'
+HTTP 404
+{
+  "error": "Операция с id 999 не найдена."
+}
+
+$ curl -s -X DELETE 'http://localhost:3000/api/transactions/3'
+HTTP 404
+{
+  "error": "Операция с id 3 не найдена."
+}
+
+--- 400 / 409: категории
+
+$ curl -s -X POST 'http://localhost:3000/api/categories' -H 'Content-Type: application/json' -d '{"name":"Подарки"}'
+HTTP 400
+{
+  "error": "Поле type обязательно: \"income\" (доход) или \"expense\" (расход)."
+}
+
+$ curl -s -X POST 'http://localhost:3000/api/categories' -H 'Content-Type: application/json' -d '{"name":"кафе","type":"expense"}'
+HTTP 409
+{
+  "error": "Категория «Кафе» с типом expense уже есть (id 4)."
+}
+
+--- 404: неизвестный маршрут
+
+$ curl -s -X GET 'http://localhost:3000/api/users'
+HTTP 404
+{
+  "error": "Маршрут не найден: GET /api/users"
+}
